@@ -13,7 +13,7 @@ const MUST=C('#e5b92c'),WHEAT=C('#c9a24a'),GREEN=C('#6f8a34'),EARTH=C('#9a6a3e')
 
 /* height of the land away from the road: fields stay flat, the mountain side rises behind and falls away in front */
 const land=(x,z)=>{const m=ss(300,820,x)*(1-.55*ss(1080,1220,x)),e=elev(x);if(z<-12){const d=-12-z,q=Math.max(0,d-26);return e-m*(q*.55-N1(x*.05+d*.03)*Math.min(d,60)*.3)+(1-m)*N1(x*.02+z*.01)*3}
-  if(z>62){const d=z-62;return e+m*Math.max(0,d-80)*.7+(1-m)*N1(x*.02+z*.02)*1.5}return e-.4}
+  if(z>62){const d=z-62;return e-m*Math.min(d,40)*.08+(1-m)*N1(x*.02+z*.02)*1.5}return e-.4}
 export function makeWorld(small){
   const W=new T.Group()
   /* ground */
@@ -22,7 +22,7 @@ export function makeWorld(small){
     g.computeVertexNormals();const f=g.toNonIndexed(),q=f.attributes.position
     for(let i=0;i<q.count;i+=3){const x=(q.getX(i)+q.getX(i+1)+q.getX(i+2))/3,z=(q.getZ(i)+q.getZ(i+1)+q.getZ(i+2))/3,y=(q.getY(i)+q.getY(i+1)+q.getY(i+2))/3,m=ss(280,760,x)
       const cell=H(Math.floor(x/46),Math.floor(z/38));c.copy(cell<.42?MUST:cell<.62?GREEN:cell<.8?WHEAT:EARTH);if(z>-14&&z<64)c.copy(VERGE)
-      c.lerp(H(i,7)<.5?ROCK:ROCK2,m);const sn=ss(TOP+14,TOP+50,y+N1(x*.03)*14)+ss(1080,1220,x)*(H(i,9)>.6?.85:.12);c.lerp(SNOW,clamp(sn));c.multiplyScalar(.92+H(i,5)*.14)
+      c.lerp(H(i,7)<.5?ROCK:ROCK2,m);const sn=ss(TOP+14,TOP+50,y+N1(x*.03)*14)+ss(1080,1220,x)*ss(.45,.6,N1(x*.045+3)*.6+N1(z*.05+x*.01)*.4)*.9;c.lerp(SNOW,clamp(sn));c.multiplyScalar(.92+H(i,5)*.14)
       for(let k=0;k<3;k++)col.push(c.r,c.g,c.b)}
     f.setAttribute('color',new T.Float32BufferAttribute(col,3));f.computeVertexNormals()
     const m=new T.Mesh(f,new T.MeshStandardMaterial({vertexColors:true,roughness:.95,flatShading:true}));m.receiveShadow=true;W.add(m)}
