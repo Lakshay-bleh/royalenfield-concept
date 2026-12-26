@@ -122,7 +122,7 @@ function fitE(){E.group.updateMatrixWorld(true);q3.makeEmpty();for(const c of PB
  q3.getCenter(eb.c);const z=q3.max.z-q3.min.z;const f=portrait?.72:1;eb.w=((q3.max.x-q3.min.x)*1.06+z*.5)*f;eb.h=((q3.max.y-q3.min.y)*1.06+z*.3)*f}
 /* scroll */
 const secs=$$('main section');let tops=[],st=0,s=0,idle=0,fz=null
-const size=()=>{w=innerWidth;h=gl.domElement.clientHeight||innerHeight;portrait=w/h<.9;tilt=portrait?0:1.05;gl.setPixelRatio(dpr);gl.setSize(w,h,false);buf.setSize(w*dpr|0,h*dpr|0);bgU.as.value=w/h;tops=secs.map(q=>q.offsetTop);navB=$('.top').getBoundingClientRect().bottom+8;tops.push($('footer').offsetTop);read()}
+const size=()=>{w=innerWidth;h=gl.domElement.clientHeight||innerHeight;portrait=w/h<.9;tilt=portrait?0:1.05;gl.setPixelRatio(dpr);gl.setSize(w,h,false);buf.setSize(w*dpr|0,h*dpr|0);bgU.as.value=w/h;tops=secs.map(q=>q.offsetTop);navB=$('.top').getBoundingClientRect().bottom+8;tops.push($('footer').offsetTop);read();if(ready)draw()} /* resizing the canvas wipes it: redraw at once or that frame shows blank */
 const read=()=>{const y=scrollY;let i=0;while(i<secs.length-1&&y>=tops[i+1])i++;st=i+clamp((y-tops[i])/(tops[i+1]-tops[i]))}
 const go=(v,smooth)=>{const i=Math.min(secs.length-1,Math.floor(v));scrollTo({top:tops[i]+(v-i)*(tops[i+1]-tops[i]),behavior:smooth?'smooth':'instant'})}
 const caps=$$('.cap').map(e=>({e,a:+e.dataset.in,b:+e.dataset.out,on:-1})),lis=$$('.strokes li'),sn=$('#sn')
@@ -161,7 +161,7 @@ function step(dt){
  /* words */
  for(const q of caps){const v=seg(s,q.a,q.a+.03)*(1-seg(s,q.b-.03,q.b));if(v==q.on)continue;q.on=v;q.e.style.opacity=v;q.e.style.visibility=v>.01?'visible':'hidden';q.e.style.transform=`translateY(${((1-seg(s,q.a,q.a+.03))*24-seg(s,q.b-.03,q.b)*24).toFixed(1)}px)`}}
 
-let lastT=performance.now(),slow=0,cnt=0,vis=true
+let lastT=performance.now(),slow=0,cnt=0,vis=true,ready=false
 new IntersectionObserver(e=>{vis=e[0].isIntersecting},{}).observe($('main'))
 const frame=t=>{requestAnimationFrame(frame);const raw=(t-lastT)/1000,dt=Math.min(raw,.05);lastT=t;if(document.hidden||!vis||fz)return
  s=Math.abs(st-s)>2?st:lerp(s,st,1-Math.exp(-dt*8));idle+=dt;step(dt);draw();__stat.n++
@@ -180,5 +180,5 @@ if(dev)window.__d={beats:()=>[0.05,.45,1.06,1.2,1.33,1.46,1.85,2.4,2.8,3.3,3.55,
 /* warm every shader before the first frame so nothing hitches mid-scroll */
 for(const k of['THUMP','PLAINS','CLIMB','KICK','STALL',...NAMES])word(k)
 step(.016);const keep=[];scene.traverse(o=>{keep.push([o,o.visible]);o.visible=true})
-gl.setRenderTarget(buf);gl.compileAsync(scene,cam).catch(()=>{}).then(()=>{keep.forEach(([o,v])=>o.visible=v);step(.016);draw();lastT=performance.now();root.classList.add('go');requestAnimationFrame(frame)})
+gl.setRenderTarget(buf);gl.compileAsync(scene,cam).catch(()=>{}).then(()=>{keep.forEach(([o,v])=>o.visible=v);step(.016);draw();lastT=performance.now();ready=true;root.classList.add('go');requestAnimationFrame(frame)})
 }
