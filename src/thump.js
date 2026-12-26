@@ -49,8 +49,8 @@ const K=[
 [1.95,-.55,1.45,0,  0,2,   5,6.5, 28, .7,.55, .5,.34],
 [2.3,0,1.5,0,   38,14,  5.2,6.8, 30, .7,.5, .5,.38],
 [2.85,0,1.5,0,  50,18,  5.2,6.8, 30, .7,.5, .5,.38],
-[3.25,0,4.3,0,  34,16,  6,14.5,  32, .7,.53, .5,.37],
-[3.6,0,4.3,0,   22,14,  6,14.5,  32, .7,.53, .5,.37],
+[3.25,0,4.3,0,  34,16,  6,14.5,  32, .7,.53, .5,.4],
+[3.6,0,4.3,0,   22,14,  6,14.5,  32, .7,.53, .5,.4],
 [4.15,0,3.0,0,  32,12,  22,14.5, 32, .7,.5, .5,.38],
 [4.75,1.1,5.2,0,  22,7,   23,19,   32, .7,.52, .5,.38],
 [5.2,1.1,5.6,0,  12,4,   23,19.5, 30, .71,.58, .5,.4],
@@ -119,7 +119,7 @@ function engine(dt){prev=deg
 /* the floating parts, measured so the exploded view always fits */
 const eb={c:new T.Vector3(),w:1,h:1},PB=[],q3=new T.Box3(),q4=new T.Box3();E.group.traverse(c=>{if(c.isMesh&&!c.isInstancedMesh){c.geometry.computeBoundingBox();PB.push(c)}})
 function fitE(){E.group.updateMatrixWorld(true);q3.makeEmpty();for(const c of PB){let v=true;for(let p=c;p&&p!==E.group;p=p.parent)if(!p.visible){v=false;break}if(v)q3.union(q4.copy(c.geometry.boundingBox).applyMatrix4(c.matrixWorld))}
- q3.getCenter(eb.c);const z=q3.max.z-q3.min.z;eb.w=(q3.max.x-q3.min.x)*1.06+z*.5;eb.h=(q3.max.y-q3.min.y)*1.06+z*.3}
+ q3.getCenter(eb.c);const z=q3.max.z-q3.min.z;const f=portrait?.72:1;eb.w=((q3.max.x-q3.min.x)*1.06+z*.5)*f;eb.h=((q3.max.y-q3.min.y)*1.06+z*.3)*f}
 /* scroll */
 const secs=$$('main section');let tops=[],st=0,s=0,idle=0,fz=null
 const size=()=>{w=innerWidth;h=gl.domElement.clientHeight||innerHeight;portrait=w/h<.9;tilt=portrait?0:1.05;gl.setPixelRatio(dpr);gl.setSize(w,h,false);buf.setSize(w*dpr|0,h*dpr|0);bgU.as.value=w/h;tops=secs.map(q=>q.offsetTop);navB=$('.top').getBoundingClientRect().bottom+8;tops.push($('footer').offsetTop);read()}
@@ -154,7 +154,7 @@ function step(dt){
  const shaking=s>8&&(Math.abs(shk[0])+Math.abs(shk[1])>.3),sx_=shaking?shk[0].toFixed(1):'0',sy_=shaking?shk[1].toFixed(1):'0',lift=Math.max(0,innerHeight-(tops[tops.length-1]-scrollY))|0
  /* the footer pushes the stage up instead of covering it */
  if(sx_!=css.x){css.x=sx_;root.style.setProperty('--x',sx_+'px')}if(sy_!=css.y){css.y=sy_;root.style.setProperty('--y',sy_+'px')}if(lift!=css.l){css.l=lift;root.style.setProperty('--lift',lift+'px')}
- E.group.rotation.z=-ex*tilt;VEH.updateMatrixWorld();const k=shot(s);if(ex>0){fitE();k[1]=lerp(k[1],eb.c.x,ex);k[2]=lerp(k[2],eb.c.y,ex);k[6]=lerp(k[6],eb.w,ex);k[7]=lerp(k[7],eb.h,ex)}aim(k,s>8?[shk[0]*.3,shk[1]*.3]:null);bgU.p.value.set(portrait?.5:.7,portrait?.6:.45)
+ E.group.rotation.z=-ex*tilt;VEH.updateMatrixWorld();const k=shot(s);if(ex>0){fitE();k[1]=lerp(k[1],eb.c.x,ex);k[2]=lerp(k[2],eb.c.y-(portrait?2.1:0),ex);k[6]=lerp(k[6],eb.w,ex);k[7]=lerp(k[7],eb.h,ex)}aim(k,s>8?[shk[0]*.3,shk[1]*.3]:null);bgU.p.value.set(portrait?.5:.7,portrait?.6:.45)
  letters(s,dt,s<2.05||s>8?volume(((deg%720)+720)%720):1)
  /* toy state */
  if(s<7.9&&toy.mode!='off'){toy.mode='off';toy.word='KICK';toy.anim=0;kb.textContent='Kick';rv.hidden=true;release();toyEl.classList.remove('miss');say('Kick it.','Kick while the needle sits in the yellow. Miss it and it stalls.')}
