@@ -43,26 +43,26 @@ const kickType=(v=7)=>{if(cur)cur.L.forEach((l,i)=>setTimeout(()=>l.kick(v*(.8+.
 
 /* shots: s, target x y z (on the bike), azimuth, elevation, box w h, lens, screen x y landscape, portrait x y */
 const K=[
-[0,  0,1.45,0,  -6,4,   3.6,6.4, 30, .66,.55, .5,.42],
-[.7, 0,1.45,0,   0,3,   3.6,6.4, 28, .68,.55, .5,.4],
-[1,  0,1.45,0,   0,2,   3.6,6.4, 28, .7,.55, .5,.4],
-[1.95,0,1.45,0,  0,2,   3.6,6.4, 28, .7,.55, .5,.4],
-[2.3,0,1.5,0,   38,14,  4.6,6.6, 30, .7,.5, .5,.38],
-[2.85,0,1.5,0,  50,18,  4.6,6.6, 30, .7,.5, .5,.38],
+[0,  -.55,1.45,0,  -6,4,   5,6.5, 30, .66,.55, .5,.42],
+[.7, -.55,1.45,0,   0,3,   5,6.5, 28, .68,.55, .5,.4],
+[1,  -.55,1.45,0,   0,2,   5,6.5, 28, .7,.55, .5,.4],
+[1.95,-.55,1.45,0,  0,2,   5,6.5, 28, .7,.55, .5,.4],
+[2.3,0,1.5,0,   38,14,  5.2,6.8, 30, .7,.5, .5,.38],
+[2.85,0,1.5,0,  50,18,  5.2,6.8, 30, .7,.5, .5,.38],
 [3.25,0,4.3,0,  34,16,  6,14.5,  32, .7,.53, .5,.4],
 [3.6,0,4.3,0,   22,14,  6,14.5,  32, .7,.53, .5,.4],
 [4.15,0,3.0,0,  32,12,  22,14.5, 32, .7,.5, .5,.38],
 [4.75,1.1,5.2,0,  22,7,   23,19,   32, .7,.52, .5,.38],
 [5.2,1.1,5.6,0,  12,4,   23,19.5, 30, .71,.58, .5,.4],
 [5.85,1.1,5.6,0,  6,3,   23,19.5, 30, .71,.58, .5,.4],
-[6.2,1.1,5.6,0, -24,10,  23,19.5, 32, .7,.6, .5,.42],
-[6.85,1.1,5.6,0,-32,12,  23,19.5, 32, .7,.6, .5,.42],
+[6.2,1.1,5.6,0, -24,10,  23,21.5, 32, .7,.56, .5,.42],
+[6.85,1.1,5.6,0,-32,12,  23,21.5, 32, .7,.56, .5,.42],
 [7.2,1.1,5.6,0,  26,5,   56,40,   34, .7,.68, .5,.5],
 [7.85,1.1,5.6,0, 34,6,   56,40,   34, .7,.68, .5,.5],
 [8.2,0,2.6,0,   10,5,   22,15, 30, .7,.52, .5,.36],
 [9.5,0,2.6,0,   10,5,   22,15, 30, .7,.52, .5,.36]]
 /* lettering: s, word, landscape x0 x1 mid-y max-height, portrait x0 x1 mid-y */
-const TY=[[0,'THUMP',.04,.96,.5,.36,.04,.96,.4],[2.05,null],[5.05,'PLAINS',.3,.98,.3,.24,.04,.96,.2],[5.9,null],[6.05,'CLIMB',.3,.98,.3,.24,.04,.96,.2],[6.92,null],[8.05,'KICK',.42,.98,.32,.3,.04,.96,.3]]
+const TY=[[0,'THUMP',.04,.96,.5,.36,.04,.96,.4],[2.05,null],[5.05,'PLAINS',.3,.98,.3,.24,.04,.96,.2],[5.9,null],[6.05,'CLIMB',.3,.98,.3,.24,.04,.96,.2],[6.92,null],[8.05,'KICK',.52,.98,.32,.3,.04,.96,.3]]
 const shot=s=>{let i=0;while(i<K.length-2&&s>=K[i+1][0])i++;const a=K[i],b=K[i+1],f=ease(seg(s,a[0],b[0]));return a.map((v,k)=>lerp(v,b[k],f))}
 const v1=new T.Vector3(),v2=new T.Vector3(),tg=new T.Vector3(),up=new T.Vector3(0,1,0)
 let D=20
@@ -81,8 +81,8 @@ function letters(s,dt,vol){let i=0;while(i<TY.length-1&&s>=TY[i+1][0])i++;let q=
  for(const k in words){const W=words[k];W.a=clamp(W.a+(W==cur?dt*3:-dt*5));if(W.a<=0){W.L.forEach(l=>l.visible=false);continue}
   const qq=W==cur?q:(W.q||q);if(W==cur)W.q=q
   const z=D+(s>4.9?260:9),hy=Math.tan(cam.fov*rad/2)*z,hx=hy*cam.aspect,X0=portrait?qq[6]:qq[2],X1=portrait?qq[7]:qq[3],MY=portrait?qq[8]:qq[4],x0=(X0*2-1)*hx,x1=(X1*2-1)*hx,full=x1-x0
-  let H=Math.min((portrait?.3:qq[5])*2*hy,full/(W.L.reduce((a,l)=>a+adv(l.ch,1.4),0)));const wf=lerp(s<1?.72:.55,1,vol),xa=lerp(x0,x1,(1-wf)/2),xb=lerp(x1,x0,(1-wf)/2)
-  W.L.forEach(l=>{l.visible=true;l.step(Math.min(dt,.033))});justify(W.L,xa,xb,(1-MY*2)*hy-H/2,H,-z,H*.32)
+  let H=Math.min((portrait?.3:qq[5]*clamp(h/770,.72,1))*2*hy,full/(W.L.reduce((a,l)=>a+adv(l.ch,1.4),0)));const wf=lerp(s<1?.72:.55,1,vol),xa=lerp(x0,x1,(1-wf)/2),xb=lerp(x1,x0,(1-wf)/2)
+  W.L.forEach(l=>{l.visible=true;l.step(Math.min(dt,.033))});const Hp=H/(2*hy)*h,my=Math.max((!portrait?MY*clamp(h/770,.8,1):MY)*h,navB+6+Hp*.62)/h;justify(W.L,xa,xb,(1-my*2)*hy-H/2,H,-z,H*.32)
   W.L.forEach((l,j)=>{const a=ease(clamp(W.a*1.7-j*.1));l.scale.y*=Math.max(a,.001);l.position.y+=(1-a)*H*.5})}}
 
 /* the engine's crank angle and everything that follows from it */
@@ -116,6 +116,10 @@ function engine(dt){prev=deg
  if(s>=2.02&&mode=='notch')mode='run'
  const n=Math.floor((deg-SPARK)/720)-Math.floor((prev-SPARK)/720);if(n>0&&!(s>8&&toy.mode!='run'&&!(toy.anim>0&&toy.ok)))fire(s>8?toy.rpm:s>4.8&&s<8?.35:0)}
 
+/* the floating parts, measured so the exploded view always fits */
+const eb={c:new T.Vector3(),w:1,h:1},PB=[],q3=new T.Box3(),q4=new T.Box3();E.group.traverse(c=>{if(c.isMesh&&!c.isInstancedMesh){c.geometry.computeBoundingBox();PB.push(c)}})
+function fitE(){E.group.updateMatrixWorld(true);q3.makeEmpty();for(const c of PB){let v=true;for(let p=c;p&&p!==E.group;p=p.parent)if(!p.visible){v=false;break}if(v)q3.union(q4.copy(c.geometry.boundingBox).applyMatrix4(c.matrixWorld))}
+ q3.getCenter(eb.c);const z=q3.max.z-q3.min.z;eb.w=(q3.max.x-q3.min.x)*1.06+z*.5;eb.h=(q3.max.y-q3.min.y)*1.06+z*.3}
 /* scroll */
 const secs=$$('main section');let tops=[],st=0,s=0,idle=0,fz=null
 const size=()=>{w=innerWidth;h=gl.domElement.clientHeight||innerHeight;portrait=w/h<.9;tilt=portrait?0:1.05;gl.setPixelRatio(dpr);gl.setSize(w,h,false);buf.setSize(w*dpr|0,h*dpr|0);bgU.as.value=w/h;tops=secs.map(q=>q.offsetTop);navB=$('.top').getBoundingClientRect().bottom+8;tops.push($('footer').offsetTop);read()}
@@ -148,7 +152,7 @@ function step(dt){
  /* shake: a spring the power strokes hit */
  for(const k of[0,1]){shv[k]+=(-shk[k]*900-shv[k]*28)*Math.min(dt,.03);shk[k]+=shv[k]*Math.min(dt,.03)}
  const shaking=s>8&&(Math.abs(shk[0])+Math.abs(shk[1])>.3);root.classList.toggle('shake',shaking);if(shaking){root.style.setProperty('--x',shk[0].toFixed(1)+'px');root.style.setProperty('--y',shk[1].toFixed(1)+'px')}
- E.group.rotation.z=-ex*tilt;VEH.updateMatrixWorld();const k=shot(s);if(ex>0){const a=ex*tilt,y=k[2];k[1]=Math.sin(a)*y;k[2]=Math.cos(a)*y;k[6]=lerp(k[6],13.5,a/1.05);k[7]=lerp(k[7],8.5,a/1.05)}aim(k,s>8?[shk[0]*.3,shk[1]*.3]:null);bgU.p.value.set(portrait?.5:.7,portrait?.6:.45)
+ E.group.rotation.z=-ex*tilt;VEH.updateMatrixWorld();const k=shot(s);if(ex>0){fitE();k[1]=lerp(k[1],eb.c.x,ex);k[2]=lerp(k[2],eb.c.y,ex);k[6]=lerp(k[6],eb.w,ex);k[7]=lerp(k[7],eb.h,ex)}aim(k,s>8?[shk[0]*.3,shk[1]*.3]:null);bgU.p.value.set(portrait?.5:.7,portrait?.6:.45)
  letters(s,dt,s<2.05||s>8?volume(((deg%720)+720)%720):1)
  /* toy state */
  if(s<7.9&&toy.mode!='off'){toy.mode='off';toy.word='KICK';toy.anim=0;kb.textContent='Kick';rv.hidden=true;release();toyEl.classList.remove('miss');say('Kick it.','Kick while the needle sits in the yellow. Miss it and it stalls.')}
@@ -167,10 +171,10 @@ $$('.top a').forEach(a=>a.onclick=e=>{e.preventDefault();go(+a.dataset.s,!still)
 if(location.hash){const a=$(`.top a[href="${location.hash}"]`);if(a)go(+a.dataset.s)}
 gl.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();root.classList.remove('live','go');caps.forEach(q=>q.e.removeAttribute('style'))})
 /* what the checks look at */
-const box=new T.Box3(),bx=o=>{box.setFromObject(o,true);const r=[1e9,1e9,-1e9,-1e9];for(let k=0;k<8;k++){v1.set(k&1?box.max.x:box.min.x,k&2?box.max.y:box.min.y,k&4?box.max.z:box.min.z).project(cam);const x=(v1.x*.5+.5)*w,y=(.5-v1.y*.5)*h;r[0]=Math.min(r[0],x);r[1]=Math.min(r[1],y);r[2]=Math.max(r[2],x);r[3]=Math.max(r[3],y)}return r}
+const bx=o=>{o.updateMatrixWorld(true);const r=[1e9,1e9,-1e9,-1e9];o.traverseVisible(c=>{if(!c.isMesh||c.isInstancedMesh)return;const p=c.geometry.attributes.position;for(let i=0;i<p.count;i+=2){v1.fromBufferAttribute(p,i).applyMatrix4(c.matrixWorld).project(cam);const x=(v1.x*.5+.5)*w,y=(.5-v1.y*.5)*h;r[0]=Math.min(r[0],x);r[1]=Math.min(r[1],y);r[2]=Math.max(r[2],x);r[3]=Math.max(r[3],y)}});return r}
 window.__stat={n:0};window.__go=go
-if(dev)window.__d={beats:()=>[0.05,.45,1.06,1.2,1.33,1.46,1.85,2.4,2.8,3.3,3.55,4.1,4.4,4.75,5.3,5.6,6.3,6.6,7.3,7.6,8.3],toy,kick:ok=>doKick(ok),press,release,set(v){go(v);read();fz=1;s=st;for(let i=0;i<70;i++){idle+=.02;step(.02)}draw()},run(sec){for(let i=0;i<sec*60;i++){idle+=1/60;step(1/60)}draw()},free(){fz=null},info:()=>({...gl.info.render,dpr}),
- things(){const o=[];if(s<4.6){const g=s<3.7?E.group:VEH;o.push(['engine',...bx(g)])}else if(s<8)o.push(['bike',...bx(VEH)]);else o.push(['engine',...bx(E.group)]);if(cur&&cur.a>.9)o.push(['type',...cur.L.map(bx).reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])])]);return o}}
+if(dev)window.__d={beats:()=>[0.05,.45,1.06,1.2,1.33,1.46,1.85,2.4,2.8,3.3,3.55,4.1,4.4,4.95,5.3,5.6,6.3,6.6,7.3,7.6,8.3],toy,kick:ok=>doKick(ok),press,release,set(v){go(v);read();fz=1;s=st;for(let i=0;i<70;i++){idle+=.02;step(.02)}draw()},run(sec){for(let i=0;i<sec*60;i++){idle+=1/60;step(1/60)}draw()},free(){fz=null},info:()=>({...gl.info.render,dpr}),
+ things(){const o=[];if(s>3.7&&s<4.7)return o;if(s<4.6){o.push(['engine',...bx(E.group)])}else if(s<8)o.push(['bike',...bx(VEH)]);else o.push(['engine',...bx(E.group)]);if(cur&&cur.a>.9)o.push(['type',...cur.L.map(bx).reduce((a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])])]);return o}}
 /* warm every shader before the first frame so nothing hitches mid-scroll */
 for(const k of['THUMP','PLAINS','CLIMB','KICK','STALL',...NAMES])word(k)
 step(.016);const keep=[];scene.traverse(o=>{keep.push([o,o.visible]);o.visible=true})

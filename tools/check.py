@@ -4,7 +4,7 @@ import sys,os,json
 from playwright.sync_api import sync_playwright
 U=sys.argv[1]
 TXT='''()=>{const o=[],vis=e=>{for(let q=e;q&&q!==document.body;q=q.parentElement){const c=getComputedStyle(q);if(c.visibility=='hidden'||c.display=='none'||+c.opacity<.5)return false}return true};
-const w=document.createTreeWalker(document.body,4);while(w.nextNode()){const n=w.currentNode,e=n.parentElement;if(!n.data.trim()||e.closest('script,footer,.banner,.top')||!vis(e))continue;const r=document.createRange();r.selectNodeContents(n);const big=e.closest('h1,h2,.q');for(const b of r.getClientRects()){if(b.width<1)continue;o.push([n.data.trim().slice(0,24),b.left,b.top,b.right,b.bottom,parseFloat(getComputedStyle(e).fontSize),!!big])}}
+const w=document.createTreeWalker(document.body,4);while(w.nextNode()){const n=w.currentNode,e=n.parentElement;if(!n.data.trim()||e.closest('script,footer,.banner,.top,.live .hero h1')||!vis(e))continue;const r=document.createRange();r.selectNodeContents(n);const big=e.closest('h1,h2,.q');for(const b of r.getClientRects()){if(b.width<1)continue;o.push([n.data.trim().slice(0,24),b.left,b.top,b.right,b.bottom,parseFloat(getComputedStyle(e).fontSize),!!big])}}
 for(const e of document.querySelectorAll('.sign')){if(!vis(e))continue;const b=e.getBoundingClientRect();o.push(['[sign]',b.left,b.top,b.right,b.bottom,99,true])}
 return o}'''
 hit=lambda a,b,p=0:a[0]<b[2]-p and b[0]<a[2]-p and a[1]<b[3]-p and b[1]<a[3]-p
@@ -23,7 +23,7 @@ with sync_playwright() as p:
             nav=g.evaluate("document.querySelector('.top').getBoundingClientRect().bottom")
             for o in O:
                 r=o[1:]
-                if r[0]<2 or r[2]>W-2 or r[1]<nav-4 or r[3]>H+2:f.append(('cut',o[0],[round(z) for z in r]))
+                if r[0]<2 or r[2]>W-2 or r[1]<nav-4 or r[3]>H+2:f.append(('cut',o[0],[round(z) for z in r],round(nav)))
             for t in X:
                 r=t[1:5]
                 if r[0]<6 or r[2]>W-6 or r[1]<nav or r[3]>H-4:f.append(('text off',t[0],[round(z) for z in r]))
