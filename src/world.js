@@ -12,8 +12,8 @@ const C=c=>new T.Color(c)
 const MUST=C('#e5b92c'),WHEAT=C('#c9a24a'),GREEN=C('#6f8a34'),EARTH=C('#9a6a3e'),VERGE=C('#b6915c'),ROCK=C('#7d7068'),ROCK2=C('#5f5650'),SNOW=C('#f2f4f6'),c=new T.Color()
 
 /* height of the land away from the road: fields stay flat, the mountain side rises behind and falls away in front */
-const land=(x,z)=>{const m=ss(300,820,x),e=elev(x);if(z<-12){const d=-12-z;return e+m*(d*.55+N1(x*.05+d*.03)*d*.5)+(1-m)*N1(x*.02+z*.01)*3}
-  if(z>62){const d=z-62;return e-m*d*.9+(1-m)*N1(x*.02+z*.02)*1.5}return e-.4}
+const land=(x,z)=>{const m=ss(300,820,x)*(1-.55*ss(1080,1220,x)),e=elev(x);if(z<-12){const d=-12-z,q=Math.max(0,d-26);return e-m*(q*.55-N1(x*.05+d*.03)*Math.min(d,60)*.3)+(1-m)*N1(x*.02+z*.01)*3}
+  if(z>62){const d=z-62;return e+m*Math.max(0,d-80)*.7+(1-m)*N1(x*.02+z*.02)*1.5}return e-.4}
 export function makeWorld(small){
   const W=new T.Group()
   /* ground */
@@ -22,7 +22,7 @@ export function makeWorld(small){
     g.computeVertexNormals();const f=g.toNonIndexed(),q=f.attributes.position
     for(let i=0;i<q.count;i+=3){const x=(q.getX(i)+q.getX(i+1)+q.getX(i+2))/3,z=(q.getZ(i)+q.getZ(i+1)+q.getZ(i+2))/3,y=(q.getY(i)+q.getY(i+1)+q.getY(i+2))/3,m=ss(280,760,x)
       const cell=H(Math.floor(x/46),Math.floor(z/38));c.copy(cell<.42?MUST:cell<.62?GREEN:cell<.8?WHEAT:EARTH);if(z>-14&&z<64)c.copy(VERGE)
-      c.lerp(H(i,7)<.5?ROCK:ROCK2,m);const sn=ss(TOP+8,TOP+40,y+N1(x*.03)*14)+ss(1060,1200,x)*.85*(H(i,9)>.25?1:.4);c.lerp(SNOW,clamp(sn));c.multiplyScalar(.92+H(i,5)*.14)
+      c.lerp(H(i,7)<.5?ROCK:ROCK2,m);const sn=ss(TOP+14,TOP+50,y+N1(x*.03)*14)+ss(1080,1220,x)*(H(i,9)>.6?.85:.12);c.lerp(SNOW,clamp(sn));c.multiplyScalar(.92+H(i,5)*.14)
       for(let k=0;k<3;k++)col.push(c.r,c.g,c.b)}
     f.setAttribute('color',new T.Float32BufferAttribute(col,3));f.computeVertexNormals()
     const m=new T.Mesh(f,new T.MeshStandardMaterial({vertexColors:true,roughness:.95,flatShading:true}));m.receiveShadow=true;W.add(m)}
@@ -56,9 +56,9 @@ export function makeWorld(small){
   /* far ranges: flat cut-outs, coloured by height, haze at the foot */
   const RU={haze:{value:C('#f3c48d')},snow:{value:1},tint:{value:C('#000')},fd:{value:0}},ranges=[]
   for(const[i,z,amp,base,sx,col]of[[0,-700,170,40,1.0,'#8a6a5a'],[1,-1500,420,40,1.3,'#7a7488'],[2,-2600,820,30,1.8,'#8c96ad']]){
-    const pts=[],x0=-3000,x1=5200;for(let x=x0;x<=x1;x+=small?24:14){const k=ss(-200+i*150,1300+i*400,x),r=Math.abs(N1(x/(95*sx))*2-1),j=N1(x/(31*sx)+i*9)*.35+N1(x/(9*sx)+i*3)*.09;pts.push(new T.Vector2(x,base+lerp(25+i*20,amp,k)*(1-r*.75)*(.65+j)+N1(x/400+i)*40*k))}
+    const pts=[],x0=-3000,x1=5200;for(let x=x0;x<=x1;x+=small?24:14){const k=ss(-200+i*150,1300+i*400,x),r=Math.abs(N1(x/(95*sx))*2-1),j=N1(x/(31*sx)+i*9)*.35+N1(x/(9*sx)+i*3)*.09;pts.push(new T.Vector2(x,base+elev(x*(1-i*.2))*1.05+lerp(25+i*20,amp,k)*(1-r*.75)*(.65+j)+N1(x/400+i)*40*k))}
     pts.push(new T.Vector2(x1,-600),new T.Vector2(x0,-600));const g=new T.ShapeGeometry(new T.Shape(pts))
-    const m=new T.Mesh(g,new T.ShaderMaterial({uniforms:{...RU,col:{value:C(col)},top:{value:amp+base},k:{value:i}},toneMapped:false,fog:false,
+    const m=new T.Mesh(g,new T.ShaderMaterial({uniforms:{...RU,col:{value:C(col)},top:{value:amp+base+TOP},k:{value:i}},toneMapped:false,fog:false,
       vertexShader:'varying vec3 w;void main(){vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
       fragmentShader:`uniform vec3 haze,col,tint;uniform float snow,top,k,fd;varying vec3 w;float h(float n){return fract(sin(n)*43758.5);}
        void main(){float y=w.y,sl=top*.62+sin(w.x*.013+k)*top*.06+h(floor(w.x*.2))*top*.03;vec3 c=col;c=mix(c,vec3(.95,.96,.98),smoothstep(sl,sl+top*.04,y)*snow);

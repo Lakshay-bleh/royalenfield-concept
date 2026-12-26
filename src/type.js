@@ -8,7 +8,7 @@ const base={}
 function build(ch){if(base[ch])return base[ch];const g=G[ch],pts=k=>g.c.map(c=>{const o=[];for(let i=0;i<c[k].length;i+=2)o.push(new T.Vector2(c[k][i],c[k][i+1]));return o})
   const P=[0,1,2].map(pts),mid=P[1],A=mid.map(area),big=A.reduce((m,a)=>Math.abs(a)>Math.abs(m)?a:m,0),off=[];let n=0;mid.forEach((c,i)=>{off[i]=n;n+=c.length})
   const idx=[];mid.forEach((c,i)=>{if(Math.sign(A[i])!=Math.sign(big))return;const H=mid.map((h,j)=>j).filter(j=>Math.sign(A[j])!=Math.sign(big)&&inside(mid[j][0],c));const map=[...c.keys()].map(k=>off[i]+k).concat(...H.map(j=>[...mid[j].keys()].map(k=>off[j]+k)))
-    for(const t of T.ShapeUtils.triangulateShape(c,H.map(j=>mid[j]))){let[a,b,d]=t.map(k=>map[k]);const p=[a,b,d].map(k=>{let i=mid.length-1;while(off[i]>k)i--;return mid[i][k-off[i]]});if((p[1].x-p[0].x)*(p[2].y-p[0].y)-(p[2].x-p[0].x)*(p[1].y-p[0].y)<0)[b,d]=[d,b];idx.push(a,b,d)}})
+    for(const t of T.ShapeUtils.triangulateShape(c.slice(),H.map(j=>mid[j].slice()))){let[a,b,d]=t.map(k=>map[k]);const p=[a,b,d].map(k=>{let i=mid.length-1;while(off[i]>k)i--;return mid[i][k-off[i]]});if((p[1].x-p[0].x)*(p[2].y-p[0].y)-(p[2].x-p[0].x)*(p[1].y-p[0].y)<0)[b,d]=[d,b];idx.push(a,b,d)}})
   const side=[];mid.forEach((c,i)=>{const o=off[i],m=c.length;for(let k=0;k<m;k++){const a=o+k,b=o+(k+1)%m;A[0]&&(big>0?side.push(b,a,a+n,b,a+n,b+n):side.push(a,b,a+n,b,b+n,a+n))}})
   const flat=P.map(p=>Float32Array.from(p.flat().flatMap(v=>[v.x,v.y])))
   return base[ch]={n,idx,side,flat,a:g.a}}

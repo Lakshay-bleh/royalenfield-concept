@@ -18,7 +18,7 @@ const cp=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{t:{
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.5,7000);scene.add(cam)
 const draw=()=>{gl.setRenderTarget(buf);gl.render(scene,cam);gl.setRenderTarget(null);gl.render(cpS,cam)}
 gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFShadowMap;gl.toneMapping=T.NeutralToneMapping
-let w=1,h=1,portrait=false,navB=80
+let w=1,h=1,portrait=false,navB=80,tilt=1.05
 
 /* backdrop: oil-dark studio that opens into sky */
 const bgU={A:{value:new T.Color()},B:{value:new T.Color()},G:{value:new T.Color('#f5c518')},g:{value:.0},p:{value:new T.Vector2(.66,.5)},as:{value:1}}
@@ -52,15 +52,15 @@ const K=[
 [3.25,0,4.3,0,  34,16,  6,14.5,  32, .7,.53, .5,.4],
 [3.6,0,4.3,0,   22,14,  6,14.5,  32, .7,.53, .5,.4],
 [4.15,0,3.0,0,  32,12,  22,14.5, 32, .7,.5, .5,.38],
-[4.75,0,3.4,0,  22,7,   22,16,   32, .7,.52, .5,.38],
-[5.2,0,4.4,0,   12,4,   25,18,   30, .71,.6, .5,.4],
-[5.85,0,4.4,0,   6,3,   25,18,   30, .71,.6, .5,.4],
-[6.2,0,5,0,    -22,9,   25,18,   32, .7,.62, .5,.42],
-[6.85,0,5,0,   -30,11,  25,18,   32, .7,.62, .5,.42],
-[7.2,0,5,0,     34,13,  60,38,   34, .7,.62, .5,.42],
-[7.85,0,5,0,    40,12,  60,38,   34, .7,.62, .5,.42],
-[8.2,0,1.6,0,   14,6,   9.5,8.6, 28, .72,.52, .5,.36],
-[9.5,0,1.6,0,   14,6,   9.5,8.6, 28, .72,.52, .5,.36]]
+[4.75,1.1,5.2,0,  22,7,   23,19,   32, .7,.52, .5,.38],
+[5.2,1.1,5.6,0,  12,4,   23,19.5, 30, .71,.58, .5,.4],
+[5.85,1.1,5.6,0,  6,3,   23,19.5, 30, .71,.58, .5,.4],
+[6.2,1.1,5.6,0, -24,10,  23,19.5, 32, .7,.6, .5,.42],
+[6.85,1.1,5.6,0,-32,12,  23,19.5, 32, .7,.6, .5,.42],
+[7.2,1.1,5.6,0,  26,5,   56,40,   34, .7,.68, .5,.5],
+[7.85,1.1,5.6,0, 34,6,   56,40,   34, .7,.68, .5,.5],
+[8.2,0,2.6,0,   10,5,   22,15, 30, .7,.52, .5,.36],
+[9.5,0,2.6,0,   10,5,   22,15, 30, .7,.52, .5,.36]]
 /* lettering: s, word, landscape x0 x1 mid-y max-height, portrait x0 x1 mid-y */
 const TY=[[0,'THUMP',.04,.96,.5,.36,.04,.96,.4],[2.05,null],[5.05,'PLAINS',.3,.98,.3,.24,.04,.96,.2],[5.9,null],[6.05,'CLIMB',.3,.98,.3,.24,.04,.96,.2],[6.92,null],[8.05,'KICK',.42,.98,.32,.3,.04,.96,.3]]
 const shot=s=>{let i=0;while(i<K.length-2&&s>=K[i+1][0])i++;const a=K[i],b=K[i+1],f=ease(seg(s,a[0],b[0]));return a.map((v,k)=>lerp(v,b[k],f))}
@@ -80,8 +80,8 @@ function letters(s,dt,vol){let i=0;while(i<TY.length-1&&s>=TY[i+1][0])i++;let q=
  const want=name?word(name):null;if(want!==cur){cur=want}
  for(const k in words){const W=words[k];W.a=clamp(W.a+(W==cur?dt*3:-dt*5));if(W.a<=0){W.L.forEach(l=>l.visible=false);continue}
   const qq=W==cur?q:(W.q||q);if(W==cur)W.q=q
-  const z=D+9,hy=Math.tan(cam.fov*rad/2)*z,hx=hy*cam.aspect,X0=portrait?qq[6]:qq[2],X1=portrait?qq[7]:qq[3],MY=portrait?qq[8]:qq[4],x0=(X0*2-1)*hx,x1=(X1*2-1)*hx,full=x1-x0
-  let H=Math.min((portrait?.3:qq[5])*2*hy,full/(W.L.reduce((a,l)=>a+adv(l.ch,1.4),0)));const wf=lerp(.55,1,vol),xa=lerp(x0,x1,(1-wf)/2),xb=lerp(x1,x0,(1-wf)/2)
+  const z=D+(s>4.9?260:9),hy=Math.tan(cam.fov*rad/2)*z,hx=hy*cam.aspect,X0=portrait?qq[6]:qq[2],X1=portrait?qq[7]:qq[3],MY=portrait?qq[8]:qq[4],x0=(X0*2-1)*hx,x1=(X1*2-1)*hx,full=x1-x0
+  let H=Math.min((portrait?.3:qq[5])*2*hy,full/(W.L.reduce((a,l)=>a+adv(l.ch,1.4),0)));const wf=lerp(s<1?.72:.55,1,vol),xa=lerp(x0,x1,(1-wf)/2),xb=lerp(x1,x0,(1-wf)/2)
   W.L.forEach(l=>{l.visible=true;l.step(Math.min(dt,.033))});justify(W.L,xa,xb,(1-MY*2)*hy-H/2,H,-z,H*.32)
   W.L.forEach((l,j)=>{const a=ease(clamp(W.a*1.7-j*.1));l.scale.y*=Math.max(a,.001);l.position.y+=(1-a)*H*.5})}}
 
@@ -118,7 +118,7 @@ function engine(dt){prev=deg
 
 /* scroll */
 const secs=$$('main section');let tops=[],st=0,s=0,idle=0,fz=null
-const size=()=>{w=innerWidth;h=gl.domElement.clientHeight||innerHeight;portrait=w/h<.9;gl.setPixelRatio(dpr);gl.setSize(w,h,false);buf.setSize(w*dpr|0,h*dpr|0);bgU.as.value=w/h;tops=secs.map(q=>q.offsetTop);navB=$('.top').getBoundingClientRect().bottom+8;tops.push($('footer').offsetTop);read()}
+const size=()=>{w=innerWidth;h=gl.domElement.clientHeight||innerHeight;portrait=w/h<.9;tilt=portrait?0:1.05;gl.setPixelRatio(dpr);gl.setSize(w,h,false);buf.setSize(w*dpr|0,h*dpr|0);bgU.as.value=w/h;tops=secs.map(q=>q.offsetTop);navB=$('.top').getBoundingClientRect().bottom+8;tops.push($('footer').offsetTop);read()}
 const read=()=>{const y=scrollY;let i=0;while(i<secs.length-1&&y>=tops[i+1])i++;st=i+clamp((y-tops[i])/(tops[i+1]-tops[i]))}
 const go=(v,smooth)=>{const i=Math.min(secs.length-1,Math.floor(v));scrollTo({top:tops[i]+(v-i)*(tops[i+1]-tops[i]),behavior:smooth?'smooth':'instant'})}
 const caps=$$('.cap').map(e=>({e,a:+e.dataset.in,b:+e.dataset.out,on:-1})),lis=$$('.strokes li'),sn=$('#sn')
@@ -148,7 +148,7 @@ function step(dt){
  /* shake: a spring the power strokes hit */
  for(const k of[0,1]){shv[k]+=(-shk[k]*900-shv[k]*28)*Math.min(dt,.03);shk[k]+=shv[k]*Math.min(dt,.03)}
  const shaking=s>8&&(Math.abs(shk[0])+Math.abs(shk[1])>.3);root.classList.toggle('shake',shaking);if(shaking){root.style.setProperty('--x',shk[0].toFixed(1)+'px');root.style.setProperty('--y',shk[1].toFixed(1)+'px')}
- VEH.updateMatrixWorld();aim(shot(s),s>8?[shk[0]*.3,shk[1]*.3]:null);bgU.p.value.set(portrait?.5:.7,portrait?.6:.45)
+ E.group.rotation.z=-ex*tilt;VEH.updateMatrixWorld();const k=shot(s);if(ex>0){const a=ex*tilt,y=k[2];k[1]=Math.sin(a)*y;k[2]=Math.cos(a)*y;k[6]=lerp(k[6],13.5,a/1.05);k[7]=lerp(k[7],8.5,a/1.05)}aim(k,s>8?[shk[0]*.3,shk[1]*.3]:null);bgU.p.value.set(portrait?.5:.7,portrait?.6:.45)
  letters(s,dt,s<2.05||s>8?volume(((deg%720)+720)%720):1)
  /* toy state */
  if(s<7.9&&toy.mode!='off'){toy.mode='off';toy.word='KICK';toy.anim=0;kb.textContent='Kick';rv.hidden=true;release();toyEl.classList.remove('miss');say('Kick it.','Kick while the needle sits in the yellow. Miss it and it stalls.')}
