@@ -1,0 +1,5 @@
+<body style="margin:0;background:#0d3b33"><canvas id=c style="width:100vw;height:100vh"></canvas><script type=module>
+import * as T from 'three';import {makeEngine} from './engine.js';import {makeBike,makeRider} from './bike.js';import {light} from './light.js'
+const gl=new T.WebGLRenderer({canvas:document.querySelector('#c'),antialias:true});gl.setSize(innerWidth,innerHeight,false);gl.setClearColor('#0d3b33');gl.toneMapping=T.NeutralToneMapping;gl.shadowMap.enabled=true
+const s=new T.Scene(),c=new T.PerspectiveCamera(28,innerWidth/innerHeight,.5,400);light(gl,s);const e=makeEngine(),b=makeBike(),r=makeRider();s.add(e.group,b.group,r);
+window.v=(deg,ex,near,bike,rider,x,y,z,tx,ty,roll=0)=>{e.set(deg,ex,near);b.group.visible=!!bike;r.visible=!!rider;r.wave(1,1,0);e.group.rotation.z=roll;c.position.set(x,y,z);c.lookAt(tx,ty,0);gl.render(s,c)};window.ok=1</script>
