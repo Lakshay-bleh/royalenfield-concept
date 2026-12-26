@@ -49,8 +49,8 @@ const K=[
 [1.95,-.55,1.45,0,  0,2,   5,6.5, 28, .7,.55, .5,.34],
 [2.3,0,1.5,0,   38,14,  5.2,6.8, 30, .7,.5, .5,.38],
 [2.85,0,1.5,0,  50,18,  5.2,6.8, 30, .7,.5, .5,.38],
-[3.25,0,4.3,0,  34,16,  6,14.5,  32, .7,.53, .5,.4],
-[3.6,0,4.3,0,   22,14,  6,14.5,  32, .7,.53, .5,.4],
+[3.25,0,4.3,0,  34,16,  6,14.5,  32, .7,.53, .5,.37],
+[3.6,0,4.3,0,   22,14,  6,14.5,  32, .7,.53, .5,.37],
 [4.15,0,3.0,0,  32,12,  22,14.5, 32, .7,.5, .5,.38],
 [4.75,1.1,5.2,0,  22,7,   23,19,   32, .7,.52, .5,.38],
 [5.2,1.1,5.6,0,  12,4,   23,19.5, 30, .71,.58, .5,.4],
@@ -129,7 +129,7 @@ const caps=$$('.cap').map(e=>({e,a:+e.dataset.in,b:+e.dataset.out,on:-1})),lis=$
 const C=c=>new T.Color(c),SKY=[[0,'#221d18','#0c0b0a',.06],[4.25,'#221d18','#0c0b0a',.06],[4.95,'#e9a35e','#fbe1b0',0],[5.8,'#e9a35e','#fbe1b0',0],[6.4,'#76a2cf','#f0dcbb',0],[6.9,'#76a2cf','#f0dcbb',0],[7.35,'#3d6aa8','#d6e4ef',0],[9.5,'#3d6aa8','#d6e4ef',0]].map(r=>[r[0],C(r[1]),C(r[2]),r[3]])
 const ca=new T.Color(),cb=new T.Color(),RC=['#8a6a5a','#7a7488','#8c96ad'].map(C),RC2=['#6b6a74','#7b8199','#a3b0c8'].map(C)
 const m1=new T.Matrix4()
-let lastStroke=-1,lastFire=0
+let lastStroke=-1,lastFire=0;const css={x:'',y:'',l:-1}
 function step(dt){
  /* sky */
  let i=0;while(i<SKY.length-2&&s>=SKY[i+1][0])i++;const a=SKY[i],b=SKY[i+1],f=ease(seg(s,a[0],b[0]));ca.copy(a[1]).lerp(b[1],f);cb.copy(a[2]).lerp(b[2],f);bgU.A.value.copy(ca);bgU.B.value.copy(cb);bgU.g.value=lerp(a[3],b[3],f)
@@ -140,7 +140,7 @@ function step(dt){
  const ride=s>4.9&&s<8;VEH.position.set(X,elev(X)-GROUND,0);VEH.rotation.z=Math.atan(slope(X))*.9
  Wd.road.scale.x=Math.max(.001,sm(s,4.45,4.95))
  /* engine */
- engine(dt);const ex=sm(s,2.75,3.2)*(1-sm(s,3.55,3.9));const r=E.set(deg,ex,0);lastFire=r.fire;bgU.g.value+=(s<2.1?r.fire*.12:0)
+ engine(dt);const ex=sm(s,2.75,3.2)*(1-sm(s,3.55,3.9));const r=E.set(deg,ex*(portrait?.62:1),0);lastFire=r.fire;bgU.g.value+=(s<2.1?r.fire*.12:0)
  if(s>=1&&s<2)for(let k=0;k<4;k++)lis[k].classList.toggle('on',k==strokeName);if(strokeName!=lastStroke){lastStroke=strokeName;sn.textContent=strokeName+1}
  /* the bike gathers round the engine */
  const bt=seg(s,3.75,4.72);for(const p of BP){const a0=(p.at-1)*.24,f=ease(seg(bt,a0,a0+.5));p.visible=f>.001;p.position.copy(p.home).addScaledVector(p.from,(1-f)*1.4);p.rotation.y=(1-f)*.9*(p.at%2?1:-1);if(p.name=='kick')p.rotation.z=-kick*1.25}
@@ -151,13 +151,15 @@ function step(dt){
  if(world){const e=sm(s,4.42,5.05);scene.fog.near=lerp(D*.5,D+14,e);scene.fog.far=lerp(D*.8,5200,e*e)}else{scene.fog.near=1e4;scene.fog.far=2e4}
  /* shake: a spring the power strokes hit */
  for(const k of[0,1]){shv[k]+=(-shk[k]*900-shv[k]*28)*Math.min(dt,.03);shk[k]+=shv[k]*Math.min(dt,.03)}
- const shaking=s>8&&(Math.abs(shk[0])+Math.abs(shk[1])>.3);root.classList.toggle('shake',shaking);if(shaking){root.style.setProperty('--x',shk[0].toFixed(1)+'px');root.style.setProperty('--y',shk[1].toFixed(1)+'px')}
+ const shaking=s>8&&(Math.abs(shk[0])+Math.abs(shk[1])>.3),sx_=shaking?shk[0].toFixed(1):'0',sy_=shaking?shk[1].toFixed(1):'0',lift=Math.max(0,innerHeight-(tops[tops.length-1]-scrollY))|0
+ /* the footer pushes the stage up instead of covering it */
+ if(sx_!=css.x){css.x=sx_;root.style.setProperty('--x',sx_+'px')}if(sy_!=css.y){css.y=sy_;root.style.setProperty('--y',sy_+'px')}if(lift!=css.l){css.l=lift;root.style.setProperty('--lift',lift+'px')}
  E.group.rotation.z=-ex*tilt;VEH.updateMatrixWorld();const k=shot(s);if(ex>0){fitE();k[1]=lerp(k[1],eb.c.x,ex);k[2]=lerp(k[2],eb.c.y,ex);k[6]=lerp(k[6],eb.w,ex);k[7]=lerp(k[7],eb.h,ex)}aim(k,s>8?[shk[0]*.3,shk[1]*.3]:null);bgU.p.value.set(portrait?.5:.7,portrait?.6:.45)
  letters(s,dt,s<2.05||s>8?volume(((deg%720)+720)%720):1)
  /* toy state */
  if(s<7.9&&toy.mode!='off'){toy.mode='off';toy.word='KICK';toy.anim=0;kb.textContent='Kick';rv.hidden=true;release();toyEl.classList.remove('miss');say('Kick it.','Kick while the needle sits in the yellow. Miss it and it stalls.')}
  /* words */
- for(const q of caps){const v=seg(s,q.a,q.a+.06)*(1-seg(s,q.b-.05,q.b));if(v==q.on)continue;q.on=v;q.e.style.opacity=v;q.e.style.visibility=v>.01?'visible':'hidden';q.e.style.transform=`translateY(${((1-seg(s,q.a,q.a+.06))*24-seg(s,q.b-.05,q.b)*24).toFixed(1)}px)`}}
+ for(const q of caps){const v=seg(s,q.a,q.a+.03)*(1-seg(s,q.b-.03,q.b));if(v==q.on)continue;q.on=v;q.e.style.opacity=v;q.e.style.visibility=v>.01?'visible':'hidden';q.e.style.transform=`translateY(${((1-seg(s,q.a,q.a+.03))*24-seg(s,q.b-.03,q.b)*24).toFixed(1)}px)`}}
 
 let lastT=performance.now(),slow=0,cnt=0,vis=true
 new IntersectionObserver(e=>{vis=e[0].isIntersecting},{}).observe($('main'))

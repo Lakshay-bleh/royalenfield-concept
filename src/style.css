@@ -66,7 +66,8 @@ main{padding:calc(var(--ban) + 70px) var(--gut) 40px;display:grid;gap:70px}
 .live .sign{background:#17482f;color:#fff;border-radius:12px;padding:20px 24px 22px;box-shadow:0 0 0 3px #17482f,inset 0 0 0 3px #f4f1e8,0 18px 40px rgba(0,0,0,.25)}
 .live .sign h2{font-size:clamp(34px,min(4.4vw,8vh),78px)}
 .live .sign a{text-decoration-color:#f5c518}
-.shake #gl,.shake .cap{transform:translate(var(--x,0),var(--y,0))}
+.live #gl{transform:translate(var(--x,0px),calc(var(--y,0px) - var(--lift,0px)))}
+.live .toy{translate:var(--x,0px) calc(var(--y,0px) - var(--lift,0px))}
 
 @media (max-width:700px),(max-height:500px){
  :root{--ban:40px}
